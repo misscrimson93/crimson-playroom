@@ -32,7 +32,7 @@
     bad_code: "This code is wrong, already used or expired. Please create a new one.",
     same_account: "You are logged in with the account that created the code. Log in with the other method first.",
     bad_confirm: "Please type DELETE to confirm.",
-    ranking_name_required: "Please choose your ranking name on your account page first.",
+    ranking_name_required: "Please choose your ranking name on your account page first. You need it before you can play or add coins.",
     bad_name: "Please choose a name with 2 to 24 characters and no web addresses.",
     name_taken: "This name is already taken. Please choose another one.",
     admin_cannot_delete: "Admin accounts cannot be deleted here."
