@@ -189,3 +189,20 @@ button.danger:hover { background: #7a1020; }
 .modal{position:relative;width:100%;max-width:420px;max-height:92vh;overflow:auto;text-align:center}
 .modal h2{margin-top:4px}
 .modal .modal-x{position:absolute;top:8px;right:10px;width:40px;min-height:40px;margin:0;padding:0;font-size:1.6rem;line-height:1;background:transparent;border:0;color:var(--ivory)}
+
+/* tribute ranking */
+.rank{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.rank li{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
+.rank .pos{min-width:2.2em;text-align:center;font-family:"Bodoni Moda",Georgia,serif;font-size:1.25rem;color:var(--gilt)}
+.rank .nm{flex:1;overflow-wrap:anywhere}
+.rank .amt{color:var(--mute);font-variant-numeric:tabular-nums}
+.rank .top1{border-color:rgba(226,189,114,.8);background:linear-gradient(90deg,rgba(201,164,106,.22),rgba(0,0,0,.18))}
+.rank .top2{border-color:rgba(201,164,106,.55)}
+.rank .top3{border-color:rgba(201,164,106,.35)}
+.rank .top1 .pos{font-size:1.6rem}
+
+/* ranking on the start page */
+.rankhome .body{display:block;text-align:left}
+.rankhome .body > p{margin:6px 0 0}
+.rankhome .rank{margin:16px 0}
+.rankhome .btn.sm{margin-top:4px}

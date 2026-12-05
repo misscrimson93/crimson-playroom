@@ -87,11 +87,12 @@
       </div>
     </article>
   </div>
-  <article class="game wide">
+  <article class="game wide rankhome">
     <div class="body">
       <h3>Tribute Ranking</h3>
       <p>The most devoted climb the ranks. Consistency gets noticed here, just like with me.</p>
-      <a class="btn sm" href="ranking.html">View ranking</a>
+      <ol class="rank" id="homeRank"><li class="sub">Loading...</li></ol>
+      <a class="btn sm" href="ranking.html">See the full ranking</a>
     </div>
   </article>
 </section>
@@ -138,6 +139,20 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
-<script>Crimson.init();</script>
+<script>
+const SHOW_AMOUNTS = true;   // same switch as in ranking.html
+const HOME_TOP = 5;          // how many places to show here
+(async function () {
+  Crimson.init();
+  const box = document.getElementById("homeRank");
+  try {
+    const rows = (await Crimson.rpc("tribute_ranking")) || [];
+    box.innerHTML = rows.length ? rows.slice(0, HOME_TOP).map(r =>
+      '<li class="r' + (r.rank <= 3 ? " top" + r.rank : "") + '"><span class="pos">' + r.rank + '</span><span class="nm">' + Crimson.esc(r.name) + "</span>" +
+      (SHOW_AMOUNTS ? '<span class="amt">$' + Number(r.total_usd).toFixed(2) + "</span>" : "") + "</li>").join("")
+      : '<li class="sub">Nobody is listed yet. Be the first.</li>';
+  } catch (e) { box.innerHTML = '<li class="sub">The ranking is not available right now.</li>'; }
+})();
+</script>
 </body>
 </html>
