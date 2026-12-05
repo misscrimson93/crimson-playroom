@@ -50,7 +50,7 @@
   <div id="result" class="hidden">
     <div class="amount" id="amount"></div>
     <p class="msg" id="resmsg"></p>
-    <div class="prize hidden" id="prize"></div>
+    <div class="prize hidden" id="prize"><p>You won a bonus prize.</p><button type="button" class="alt" id="showPrize">Show my prize</button></div>
   </div>
 </div>
 </main>
@@ -89,7 +89,8 @@ function prizeHtml(title, description) {
     '<a class="btn" href="' + Crimson.X_PROFILE + '" target="_blank" rel="noopener">Message Miss Crimson on X</a>';
 }
 
-let busy = false, minStake = 10;
+let busy = false, minStake = 10, lastBonus = null;
+$("showPrize").addEventListener("click", () => { if (lastBonus) Crimson.popup(lastBonus); });
 
 function ladder() {
   const stake = parseInt($("stake").value, 10) || 0;
@@ -147,8 +148,11 @@ $("roll").addEventListener("click", async () => {
   $("amount").textContent = Crimson.fmt(res.tribute) + " coins";
   $("resmsg").textContent = "You rolled a " + res.roll + ". You pay " + Crimson.fmt(res.tribute) + " of your " + Crimson.fmt(res.stake) + " coin stake. Your balance: " + Crimson.fmt(res.balance) + " coins.";
   const prize = $("prize");
-  if (res.bonus) { prize.innerHTML = prizeHtml("Bonus: " + res.bonus.title, res.bonus.description); prize.classList.remove("hidden"); }
-  else prize.classList.add("hidden");
+  if (res.bonus) {
+    lastBonus = '<h2>You rolled a six!</h2>' + prizeHtml("Bonus: " + res.bonus.title, res.bonus.description);
+    prize.classList.remove("hidden");
+    setTimeout(() => Crimson.popup(lastBonus), reduced ? 0 : 700);
+  } else { lastBonus = null; prize.classList.add("hidden"); }
   $("result").classList.remove("hidden");
   $("roll").textContent = "Roll again";
 });
