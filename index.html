@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22040b">
+<title>Miss Crimson - Game Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --oxblood:#22040b; --velvet:#3a0716; --crimson:#b3122e; --crimson-hi:#d4203f;
+  --ivory:#f4eadc; --gilt:#c9a46a; --mute:#cbb2b3; --line:rgba(201,164,106,.28);
+  --serif:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;
+  --sans:Jost,"Segoe UI",system-ui,sans-serif;
+  --script:"Great Vibes","Snell Roundhand","Brush Script MT",cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--oxblood)}
+body{margin:0;min-height:100vh;color:var(--ivory);font-family:var(--sans);font-size:1.0625rem;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;z-index:-2;
+  background:linear-gradient(rgba(163,15,43,.62),rgba(163,15,43,.62)),url("background.jpg") 50% 30% / cover no-repeat;
+  background-blend-mode:multiply,normal;filter:saturate(.85) contrast(1.05)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(130% 80% at 50% 15%,rgba(179,18,46,.22),transparent 60%),
+             linear-gradient(180deg,rgba(34,4,11,.5) 0%,rgba(34,4,11,.68) 40%,rgba(34,4,11,.95) 100%)}
+a{color:var(--gilt)}
+main{max-width:1020px;margin:0 auto;padding:22px 20px 56px}
+
+/* account bar */
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(34,4,11,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.coins{font-family:var(--serif);font-size:1.15rem}
+.coins small{font-family:var(--sans);color:var(--mute);font-size:.9rem;margin-left:8px}
+.login{display:flex;flex-wrap:wrap;gap:8px}
+
+/* hero */
+header{text-align:center;padding:30px 0 6px}
+.crown{display:block;width:70px;height:auto;margin:0 auto}
+h1{font-family:var(--script);font-weight:400;font-size:clamp(3.4rem,15vw,6rem);line-height:1.3;padding:.18em .14em .26em;margin:-.1em 0 -.05em;
+  background:linear-gradient(180deg,#ffd9de 0%,#ff6a80 32%,#d4203f 62%,#a30f2b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(212,32,63,.35))}
+.tag{margin:0;font-size:1.05rem;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:.9}
+.flourish{display:block;width:200px;height:auto;margin:14px auto 0}
+
+/* intro */
+.intro{max-width:640px;margin:26px auto 0;text-align:center}
+.intro p{margin:0 0 14px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.intro .hello{font-family:var(--serif);font-style:italic;font-size:1.5rem;line-height:1.3}
+
+/* sections */
+section{margin-top:48px}
+h2{font-family:var(--serif);font-weight:600;font-size:1.6rem;margin:0 0 18px;text-align:center}
+.panel{border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(180deg,rgba(74,10,28,.78),rgba(40,5,15,.88));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 30px 60px rgba(0,0,0,.4)}
+
+/* games */
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.game{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(74,10,28,.82),rgba(40,5,15,.92));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 24px 48px rgba(0,0,0,.4)}
+.art{display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(80% 80% at 50% 40%,rgba(179,18,46,.35),rgba(34,4,11,.2))}
+.art svg{width:58%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.body{display:flex;flex-direction:column;gap:10px;padding:18px;flex:1}
+.game h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:0}
+.game p{margin:0;color:var(--mute);flex:1}
+.price{align-self:flex-start;padding:3px 12px;border:1px solid var(--gilt);border-radius:999px;font-size:.9rem;color:var(--gilt)}
+.btn{display:block;min-height:48px;padding:12px 18px;font:inherit;font-weight:500;text-align:center;text-decoration:none;color:var(--ivory);background:var(--crimson);border:1px solid rgba(201,164,106,.55);border-radius:12px;cursor:pointer}
+a.btn:hover{background:var(--crimson-hi)}
+.btn.alt{background:transparent}
+a.btn.alt:hover{background:rgba(255,255,255,.07)}
+.btn.off{opacity:.5;cursor:default;background:transparent;border-style:dashed}
+.btn.sm{min-height:38px;padding:7px 14px;font-size:.95rem}
+.wide{margin-top:18px}
+.wide .body{flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}
+.wide h3{flex:none}
+.wide p{flex:1;min-width:220px}
+
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:s}
+.steps li{display:flex;gap:16px;align-items:flex-start;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--gilt);border-radius:50%;font-family:var(--serif);color:var(--gilt)}
+.steps strong{display:block;font-weight:500}
+.steps span{color:var(--mute)}
+.rate{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;font-family:var(--serif);font-size:1.15rem}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.note h3{font-family:var(--serif);font-size:1.15rem;margin:0 0 8px}
+.note p{margin:0;color:var(--mute)}
+
+.approach{text-align:center;max-width:640px;margin:0 auto}
+.approach p{margin:0 0 18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.cta .btn{min-width:200px}
+
+footer{margin-top:56px;text-align:center;color:var(--mute);font-size:.9rem}
+footer p{margin:6px 0}
+
+:focus-visible{outline:2px solid var(--gilt);outline-offset:3px}
+@media (max-width:860px){.games,.notes{grid-template-columns:1fr}.art{aspect-ratio:16/9}.art svg{width:34%}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="bar">
+  <div class="coins" id="coins">Your coins: <strong>-</strong><small>log in to see your balance</small></div>
+  <div class="login">
+    <span class="btn off sm" aria-disabled="true" title="Opens soon">Log in with Discord</span>
+    <span class="btn off sm" aria-disabled="true" title="Opens soon">Log in with X</span>
+  </div>
+</div>
+
+<header>
+  <svg class="crown" viewBox="0 0 120 60" aria-hidden="true">
+  <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3be"/><stop offset=".55" stop-color="#d4203f"/><stop offset="1" stop-color="#8c0c24"/></linearGradient></defs>
+  <path d="M12 46 L22 18 L40 34 L60 6 L80 34 L98 18 L108 46 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M12 46 H108 V54 H12 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="22" cy="16" r="3" fill="#e2bd72"/><circle cx="60" cy="4" r="3.4" fill="#e2bd72"/><circle cx="98" cy="16" r="3" fill="#e2bd72"/>
+</svg>
+  <h1>Miss Crimson</h1>
+  <p class="tag">Welcome to my little game room</p>
+  <svg class="flourish" viewBox="0 0 220 24" aria-hidden="true" fill="none" stroke="#c9a46a" stroke-width="1.2" stroke-linecap="round">
+  <path d="M4 12 C40 12 70 4 98 12"/><path d="M216 12 C180 12 150 4 122 12"/>
+  <path d="M110 19 C100 12 101 6 106 6 C108 6 110 8 110 9 C110 8 112 6 114 6 C119 6 120 12 110 19Z" fill="#c9a46a" stroke="none"/>
+</svg>
+</header>
+
+<div class="intro">
+  <p class="hello">Hello, darling.</p>
+  <p>I'm glad you found your way in. Here you can spend your coins on games that show you which side of me you get: the sweet one, the strict one, or the one who simply enjoys being a little mean.</p>
+  <p>Praise is never automatic with me, so when you earn it, it counts. Play with a clear head, know your limits, and enjoy it.</p>
+</div>
+
+<section aria-labelledby="gh">
+  <h2 id="gh">Choose your game</h2>
+  <div class="games">
+    <article class="game">
+      <div class="art"><svg viewBox="0 0 200 200" role="img" aria-label="Crimson Dice">
+  <defs>
+    <radialGradient id="ruby" cx=".3" cy=".2" r="1"><stop offset="0" stop-color="#ff4a64"/><stop offset=".4" stop-color="#c0122f"/><stop offset="1" stop-color="#4a0612"/></radialGradient>
+    <radialGradient id="gold" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#e2bd72"/><stop offset="1" stop-color="#a8782a"/></radialGradient>
+  </defs>
+  <g transform="rotate(-8 100 100)">
+    <rect x="30" y="30" width="140" height="140" rx="26" fill="url(#ruby)" stroke="#c9a46a" stroke-width="3"/>
+    <rect x="37" y="37" width="126" height="126" rx="20" fill="none" stroke="rgba(201,164,106,.5)" stroke-width="1"/>
+    <circle cx="60" cy="52" r="11" fill="url(#gold)"/><circle cx="60" cy="100" r="11" fill="url(#gold)"/><circle cx="60" cy="148" r="11" fill="url(#gold)"/><circle cx="140" cy="52" r="11" fill="url(#gold)"/><circle cx="140" cy="100" r="11" fill="url(#gold)"/><circle cx="140" cy="148" r="11" fill="url(#gold)"/>
+  </g>
+</svg></div>
+      <div class="body">
+        <h3>Crimson Dice</h3>
+        <span class="price">from 10 coins</span>
+        <p>Set your stake, roll the die and see how much tribute you owe. Roll a six and win a pixelated picture.</p>
+        <a class="btn" href="dice.html">Play now</a>
+      </div>
+    </article>
+    <article class="game">
+      <div class="art"><svg viewBox="0 0 200 200" role="img" aria-label="Wheel of Crimson">
+  <circle cx="100" cy="100" r="90" fill="#22040b" stroke="#c9a46a" stroke-width="3"/>
+  <path d="M100 100 L100.0 18.0 A82 82 0 0 1 158.0 42.0 Z" fill="#b3122e" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L158.0 42.0 A82 82 0 0 1 182.0 100.0 Z" fill="#3a0716" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L182.0 100.0 A82 82 0 0 1 158.0 158.0 Z" fill="#b3122e" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L158.0 158.0 A82 82 0 0 1 100.0 182.0 Z" fill="#3a0716" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L100.0 182.0 A82 82 0 0 1 42.0 158.0 Z" fill="#b3122e" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L42.0 158.0 A82 82 0 0 1 18.0 100.0 Z" fill="#3a0716" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L18.0 100.0 A82 82 0 0 1 42.0 42.0 Z" fill="#b3122e" stroke="#c9a46a" stroke-width="1"/><path d="M100 100 L42.0 42.0 A82 82 0 0 1 100.0 18.0 Z" fill="#3a0716" stroke="#c9a46a" stroke-width="1"/>
+  <circle cx="100" cy="100" r="14" fill="#c9a46a"/><circle cx="100" cy="100" r="8" fill="#6e0a1d"/>
+  <path d="M100 6 L111 28 L89 28 Z" fill="#ffe9a8" stroke="#8a6a2f" stroke-width="1.2" stroke-linejoin="round"/>
+</svg></div>
+      <div class="body">
+        <h3>Wheel of Crimson</h3>
+        <span class="price">from 100 coins</span>
+        <p>One spin, many sides of me. Praise, teasing, a task, a shoutout or nothing at all. I decide how generous I am.</p>
+        <span class="btn off" aria-disabled="true">Coming soon</span>
+      </div>
+    </article>
+    <article class="game">
+      <div class="art"><svg viewBox="0 0 200 200" role="img" aria-label="Pick a Card">
+  <g transform="rotate(-14 100 110)"><rect x="52" y="42" width="84" height="122" rx="10" fill="#3a0716" stroke="#c9a46a" stroke-width="2"/><rect x="60" y="50" width="68" height="106" rx="6" fill="none" stroke="rgba(201,164,106,.45)"/></g>
+  <g transform="rotate(12 100 110)"><rect x="66" y="38" width="84" height="122" rx="10" fill="#6e0a1d" stroke="#c9a46a" stroke-width="2"/><rect x="74" y="46" width="68" height="106" rx="6" fill="none" stroke="rgba(201,164,106,.45)"/></g>
+  <g><rect x="58" y="32" width="84" height="130" rx="10" fill="#b3122e" stroke="#c9a46a" stroke-width="2.5"/><rect x="66" y="40" width="68" height="114" rx="6" fill="none" stroke="rgba(201,164,106,.6)"/>
+  <path d="M100 126 C78 108 80 84 92 84 C97 84 100 88 100 91 C100 88 103 84 108 84 C120 84 122 108 100 126Z" fill="#e2bd72"/></g>
+</svg></div>
+      <div class="body">
+        <h3>Pick a Card</h3>
+        <span class="price">from 50 coins</span>
+        <p>Three cards, one choice. Which side of Miss Crimson will you get to experience?</p>
+        <span class="btn off" aria-disabled="true">Coming soon</span>
+      </div>
+    </article>
+  </div>
+  <article class="game wide">
+    <div class="body">
+      <h3>Tribute Ranking</h3>
+      <p>The most devoted climb the ranks. Consistency gets noticed here, just like with me.</p>
+      <span class="btn off sm" aria-disabled="true">Coming soon</span>
+    </div>
+  </article>
+</section>
+
+<section aria-labelledby="ch">
+  <h2 id="ch">How coins work</h2>
+  <div class="panel">
+    <ol class="steps">
+      <li><div><strong>Log in with Discord or X</strong><span>I never see or store a password. Your account only links you to your coins.</span></div></li>
+      <li><div><strong>Send a tribute</strong><span>Use YouPay or Throne. The minimum is $10.</span></div></li>
+      <li><div><strong>Report your payment</strong><span>Enter the amount and platform on this site, so I know to look for it.</span></div></li>
+      <li><div><strong>I confirm, then the coins arrive</strong><span>I check every payment by hand. Your coins appear once I have confirmed it.</span></div></li>
+    </ol>
+    <div class="rate"><span>$1 = 10 coins</span><span>$10 = 100 coins</span><span>Coins stay in the game. No cash out.</span></div>
+  </div>
+</section>
+
+<section aria-labelledby="nh">
+  <h2 id="nh">Good to know</h2>
+  <div class="notes">
+    <div class="note panel"><h3>Know your limits</h3><p>Financial submission should stay within boundaries you understand. Your essential expenses and well-being come first, however intense a game feels.</p></div>
+    <div class="note panel"><h3>A tribute is not a purchase</h3><p>It shows admiration. It does not buy my affection, my attention or a guaranteed dynamic.</p></div>
+    <div class="note panel"><h3>Consent runs both ways</h3><p>You have limits and so do I. Be honest about yours, and respect mine.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="ah">
+  <h2 id="ah">Want to approach me?</h2>
+  <div class="approach">
+    <p>Send an initial tribute, then introduce yourself properly. Tell me what brought you here, what you are looking for, what you enjoy and where your limits are. Give me something to work with. A plain "Hey Goddess" will not get you far.</p>
+    <div class="cta">
+      <a class="btn" href="https://youpay.me/miss_crimson" target="_blank" rel="noopener">Send a tribute</a>
+      <a class="btn alt" href="https://x.com/miss_crimson93" target="_blank" rel="noopener">Say hello on X</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>18+ only. All games are for entertainment. Coins have no cash value and cannot be paid out.</p>
+  <p>&copy; Miss Crimson</p>
+</footer>
+
+</main>
+</body>
+</html>
