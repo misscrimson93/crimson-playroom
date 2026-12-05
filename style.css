@@ -178,3 +178,8 @@ footer p{margin:6px 0}
 
 @media (max-width:860px){.games,.notes{grid-template-columns:1fr}.art{aspect-ratio:16/9}.art svg{width:34%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* danger zone */
+.danger-panel { border-color: rgba(220, 60, 80, .45); }
+button.danger { background: #5a0d18; border-color: #d4203f; color: #ffd9de; }
+button.danger:hover { background: #7a1020; }

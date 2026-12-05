@@ -87,6 +87,32 @@
   </div>
 
   <div class="panel">
+    <h2>Linked logins</h2>
+    <p>Did you log in once with Discord and once with X, and now have two accounts? You can merge them. All coins, payments and history move to the account you keep.</p>
+    <ol class="steps">
+      <li><div><strong>On the account you want to remove</strong><span>Create a code. It works for 15 minutes.</span>
+        <div class="row" style="margin-top:10px"><button type="button" id="codeBtn">Create link code</button></div>
+        <p class="msg hidden" id="codeMsg"></p></div></li>
+      <li><div><strong>Log out, then log in with the other method</strong><span>That is the account you keep. Come back to this page and enter the code.</span>
+        <form id="mergeForm" style="margin-top:10px"><div class="row">
+          <input type="text" id="mergeCode" maxlength="20" autocomplete="off" placeholder="Code" style="max-width:220px;text-transform:uppercase">
+          <button type="submit">Link accounts</button></div>
+        <p class="msg hidden" id="mergeMsg"></p></form></div></li>
+    </ol>
+  </div>
+
+  <div class="panel danger-panel">
+    <h2>Delete my account</h2>
+    <p>This removes your account for good: your coins, payment reports, game history, preferences and the link to your login. Unused coins and unclaimed prizes are lost, and I cannot restore them. It cannot be undone.</p>
+    <form id="delForm">
+      <div class="field"><label for="delConfirm">Type DELETE to confirm</label>
+        <input type="text" id="delConfirm" autocomplete="off" placeholder="DELETE"></div>
+      <div class="row"><button type="submit" class="danger">Delete my account permanently</button></div>
+      <p class="msg hidden" id="delMsg"></p>
+    </form>
+  </div>
+
+  <div class="panel">
     <h2>My coin history</h2>
     <ul class="list" id="hist"></ul>
   </div>
@@ -195,6 +221,35 @@ $("limForm").addEventListener("submit", e => {
   saveLimit(v);
 });
 $("limRemove").addEventListener("click", () => saveLimit(null));
+
+$("codeBtn").addEventListener("click", async () => {
+  try {
+    const r = await Crimson.rpc("create_merge_code", {});
+    say("codeMsg", "Your code: " + r.code + "  (valid for 15 minutes). Now log out and log in with the other method.");
+  } catch (err) { say("codeMsg", err.message, true); }
+});
+
+$("mergeForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = $("mergeCode").value.trim();
+  if (!c) return say("mergeMsg", "Please enter the code.", true);
+  try {
+    const r = await Crimson.rpc("merge_accounts", { p_code: c });
+    say("mergeMsg", "Done. The accounts are linked" + (r && r.moved_coins ? " and " + fmt(r.moved_coins) + " coins moved over." : "."));
+    $("mergeCode").value = "";
+    await Crimson.refreshState();
+    await Promise.all([loadReports(), loadHistory()]);
+  } catch (err) { say("mergeMsg", err.message, true); }
+});
+
+$("delForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("delConfirm").value.trim().toUpperCase() !== "DELETE") return say("delMsg", "Please type DELETE to confirm.", true);
+  try {
+    await Crimson.rpc("delete_my_account", { p_confirm: $("delConfirm").value });
+    await Crimson.logout();
+  } catch (err) { say("delMsg", err.message, true); }
+});
 
 (async function () {
   const state = await Crimson.init();

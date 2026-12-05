@@ -28,7 +28,11 @@
     not_pending: "This was already handled.",
     would_go_negative: "That would take the balance below zero.",
     no_such_user: "That user does not exist.",
-    no_rewards: "No rewards are set up yet. Please try again later."
+    no_rewards: "No rewards are set up yet. Please try again later.",
+    bad_code: "This code is wrong, already used or expired. Please create a new one.",
+    same_account: "You are logged in with the account that created the code. Log in with the other method first.",
+    bad_confirm: "Please type DELETE to confirm.",
+    admin_cannot_delete: "Admin accounts cannot be deleted here."
   };
 
   var sb = null, session = null, state = null, userId = null;
@@ -82,7 +86,7 @@
   }
 
   async function logout() {
-    await sb.auth.signOut();
+    try { await sb.auth.signOut(); } catch (e) {}
     location.href = "./";
   }
 
