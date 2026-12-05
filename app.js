@@ -32,7 +32,10 @@
     bad_code: "This code is wrong, already used or expired. Please create a new one.",
     same_account: "You are logged in with the account that created the code. Log in with the other method first.",
     bad_confirm: "Please type DELETE to confirm.",
-    ranking_name_required: "Please choose your ranking name on your account page first. You need it before you can play or add coins.",
+    ranking_name_required: "Please complete your setup on your account page first: ranking name, preferences and daily limit. You need it before you can play or add coins.",
+    prefs_required: "Please complete your setup on your account page first: ranking name, preferences and daily limit. You need it before you can play or add coins.",
+    limit_required: "Please complete your setup on your account page first: ranking name, preferences and daily limit. You need it before you can play or add coins.",
+    nogos_required: "Please fill in your limits and no-gos. Write none if there is nothing.",
     bad_name: "Please choose a name with 2 to 24 characters and no web addresses.",
     name_taken: "This name is already taken. Please choose another one.",
     admin_cannot_delete: "Admin accounts cannot be deleted here."
@@ -203,10 +206,10 @@
         '<button type="button" data-login="discord">Log in with Discord</button>' +
         '<button type="button" class="alt" data-login="x">Log in with X</button>';
     } else if (view === "name") {
-      inner = '<h2 id="payTitle">Choose your name first</h2>' +
-        '<p>Everyone who pays is listed in the Tribute Ranking under a name they choose themselves. Please pick yours on your account page, then you can add coins.</p>' +
-        (onAccount ? '<button type="button" id="payName">Choose my name</button>'
-                   : '<a class="btn" href="account.html#ranking-name">Choose my name</a>');
+      inner = '<h2 id="payTitle">Complete your setup first</h2>' +
+        '<p>Before you can add coins or play, please choose your ranking name, fill in your preferences and set a daily limit on your account page.</p>' +
+        (onAccount ? '<button type="button" id="payName">Go to my account</button>'
+                   : '<a class="btn" href="account.html#ranking-name">Go to my account</a>');
     } else {
       inner = '<h2 id="payTitle">Send your tribute</h2>' +
         '<p>Choose where you want to pay. The minimum is $10, and $1 = 10 coins.</p>' +
@@ -249,8 +252,8 @@
     if (mode === "free") return showPay(from, "free");
     if (!state) return showPay(from, "login");
     try {
-      var r = await rpc("get_my_ranking");
-      if (!r || (!r.name && !r.is_admin)) return showPay(from, "name");
+      var r = await rpc("get_my_setup");
+      if (!r || !r.complete) return showPay(from, "name");
     } catch (e) {}
     showPay(from, "pay");
   }

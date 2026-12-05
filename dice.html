@@ -64,15 +64,15 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll("[data-gate]").forEach(b => b.addEventListener("click", () => Crimson.login(b.dataset.gate)));
 function showError(msg) {
   const e = $("err");
-  if (/ranking name/i.test(msg)) e.innerHTML = Crimson.esc(msg).replace("your account page", '<a href="account.html#ranking-name">your account page</a>');
+  if (/account page/i.test(msg)) e.innerHTML = Crimson.esc(msg).replace("your account page", '<a href="account.html#ranking-name">your account page</a>');
   else e.textContent = msg;
   e.classList.remove("hidden");
 }
 async function nameNotice(st) {
   if (!st) return;
   try {
-    const r = await Crimson.rpc("get_my_ranking");
-    if (!r.name && !r.is_admin) showError("Please choose your ranking name on your account page first. You need it before you can play or add coins.");
+    const r = await Crimson.rpc("get_my_setup");
+    if (!r.complete) showError("Please complete your setup on your account page first: ranking name, preferences and daily limit. You need it before you can play or add coins.");
   } catch (e) {}
 }
 function clearError() { $("err").classList.add("hidden"); }
