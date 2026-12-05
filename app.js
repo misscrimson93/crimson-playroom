@@ -250,7 +250,7 @@
     if (!state) return showPay(from, "login");
     try {
       var r = await rpc("get_my_ranking");
-      if (!r || !r.name) return showPay(from, "name");
+      if (!r || (!r.name && !r.is_admin)) return showPay(from, "name");
     } catch (e) {}
     showPay(from, "pay");
   }
@@ -261,11 +261,36 @@
     openPay(t, t.getAttribute("data-pay"));
   });
 
+  // ---- Confirm dialog: Crimson.confirm({title, text, yes, no, danger}) -> Promise<boolean> ----
+  function confirmBox(o) {
+    return new Promise(function (resolve) {
+      var w = document.createElement("div");
+      w.innerHTML = '<div class="modal-back"><div class="modal panel" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">' +
+        '<h2 id="cfTitle">' + esc(o.title || "Are you sure?") + '</h2><p id="cfText">' + esc(o.text || "") + '</p>' +
+        '<button type="button" class="' + (o.danger ? "danger" : "") + '" id="cfYes">' + esc(o.yes || "Yes") + '</button>' +
+        '<button type="button" class="alt" id="cfNo">' + esc(o.no || "Cancel") + '</button></div></div>';
+      var box = w.firstChild, last = document.activeElement;
+      document.body.appendChild(box);
+      function done(v) {
+        document.removeEventListener("keydown", key);
+        box.parentNode.removeChild(box);
+        if (last && last.focus) last.focus();
+        resolve(v);
+      }
+      function key(e) { if (e.key === "Escape") done(false); }
+      document.addEventListener("keydown", key);
+      box.addEventListener("click", function (e) { if (e.target === box) done(false); });
+      box.querySelector("#cfYes").addEventListener("click", function () { done(true); });
+      box.querySelector("#cfNo").addEventListener("click", function () { done(false); });
+      box.querySelector("#cfNo").focus();
+    });
+  }
+
   window.Crimson = {
     init: init, onChange: onChange, rpc: rpc, esc: esc, fmt: fmt, renderFace: renderFace, getCosts: getCosts,
     getState: function () { return state; },
     getClient: function () { return sb; },
     refreshState: refreshState, setBalance: setBalance, login: login, logout: logout,
-    X_PROFILE: X_PROFILE, PAY: PAY, openPay: openPay
+    X_PROFILE: X_PROFILE, PAY: PAY, openPay: openPay, confirm: confirmBox
   };
 })();

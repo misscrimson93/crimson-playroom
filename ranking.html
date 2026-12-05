@@ -50,7 +50,7 @@ async function mine(state) {
   if (!state) { $("mine").textContent = "Log in to see your own place."; return; }
   try {
     const r = await Crimson.rpc("get_my_ranking");
-    $("mine").textContent = !r.name ? "Choose your ranking name on your account page. You need it before you can add coins." :
+    $("mine").textContent = r.is_admin ? "Admin accounts are not part of the ranking." : !r.name ? "Choose your ranking name on your account page. You need it before you can add coins." :
       Number(r.total_usd) <= 0 ? "You will appear once your first payment is confirmed." :
       "Your place: " + r.rank + (SHOW_AMOUNTS ? " ($" + Number(r.total_usd).toFixed(2) + ")" : "") + ".";
   } catch (err) { $("mine").textContent = ""; }

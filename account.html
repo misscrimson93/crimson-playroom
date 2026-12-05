@@ -243,9 +243,10 @@ async function loadRank() {
     const r = await Crimson.rpc("get_my_ranking");
     $("rankName").value = r.name || "";
     const tot = Number(r.total_usd || 0);
-    $("payArea").classList.toggle("hidden", !r.name);
-    $("needName").classList.toggle("hidden", !!r.name);
-    $("rankInfo").textContent = !r.name ? "You have not chosen a name yet." :
+    const ok = !!r.name || !!r.is_admin;
+    $("payArea").classList.toggle("hidden", !ok);
+    $("needName").classList.toggle("hidden", ok);
+    $("rankInfo").textContent = r.is_admin ? "Admin accounts are not part of the ranking." : !r.name ? "You have not chosen a name yet." :
       tot <= 0 ? "You are listed as " + r.name + " once your first payment is confirmed." :
       "You are listed as " + r.name + ", place " + r.rank + " with $" + tot.toFixed(2) + " confirmed.";
   } catch (err) { $("rankInfo").textContent = ""; }
@@ -282,6 +283,12 @@ $("mergeForm").addEventListener("submit", async e => {
 $("delForm").addEventListener("submit", async e => {
   e.preventDefault();
   if ($("delConfirm").value.trim().toUpperCase() !== "DELETE") return say("delMsg", "Please type DELETE to confirm.", true);
+  const sure = await Crimson.confirm({
+    title: "Delete your account?",
+    text: "Your coins, payments, game history and ranking entry will be removed for good. This cannot be undone.",
+    yes: "Yes, delete everything", no: "Cancel", danger: true
+  });
+  if (!sure) return;
   try {
     await Crimson.rpc("delete_my_account", { p_confirm: $("delConfirm").value });
     await Crimson.logout();

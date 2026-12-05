@@ -72,7 +72,7 @@ async function nameNotice(st) {
   if (!st) return;
   try {
     const r = await Crimson.rpc("get_my_ranking");
-    if (!r.name) showError("Please choose your ranking name on your account page first. You need it before you can play or add coins.");
+    if (!r.name && !r.is_admin) showError("Please choose your ranking name on your account page first. You need it before you can play or add coins.");
   } catch (e) {}
 }
 function clearError() { $("err").classList.add("hidden"); }
