@@ -292,27 +292,22 @@
     });
   }
 
-  // ---- Generic popup: Crimson.popup(html) shows trusted HTML in a modal ----
+  // ---- Generic popup: Crimson.popup(html) shows trusted HTML in a modal, closed only by its X ----
   var popBox = null;
   function closePopup() {
     if (!popBox) return;
     popBox.parentNode.removeChild(popBox); popBox = null;
-    document.removeEventListener("keydown", popKey);
   }
-  function popKey(e) { if (e.key === "Escape") closePopup(); }
   function popup(html) {
     closePopup();
     var w = document.createElement("div");
     w.innerHTML = '<div class="modal-back"><div class="modal panel" role="dialog" aria-modal="true">' +
-      '<button type="button" class="modal-x" id="popX" aria-label="Close">&times;</button>' + html +
-      '<button type="button" class="alt" id="popClose">Close</button></div></div>';
+      '<button type="button" class="modal-x" id="popX" aria-label="Close">&times;</button>' + html + '</div></div>';
     popBox = w.firstChild;
     document.body.appendChild(popBox);
-    popBox.addEventListener("click", function (e) { if (e.target === popBox) closePopup(); });
+    // Only the X closes this popup: no click outside, no Esc.
     $("popX").addEventListener("click", closePopup);
-    $("popClose").addEventListener("click", closePopup);
-    document.addEventListener("keydown", popKey);
-    $("popClose").focus();
+    $("popX").focus();
   }
 
   window.Crimson = {
