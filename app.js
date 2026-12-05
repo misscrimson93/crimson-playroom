@@ -261,21 +261,24 @@
     openPay(t, t.getAttribute("data-pay"));
   });
 
-  // ---- Confirm dialog: Crimson.confirm({title, text, yes, no, danger}) -> Promise<boolean> ----
+  // ---- Confirm dialog: Crimson.confirm({title, text, yes, no, danger, checkbox}) -> Promise<{ok, checked}> ----
   function confirmBox(o) {
     return new Promise(function (resolve) {
       var w = document.createElement("div");
       w.innerHTML = '<div class="modal-back"><div class="modal panel" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">' +
         '<h2 id="cfTitle">' + esc(o.title || "Are you sure?") + '</h2><p id="cfText">' + esc(o.text || "") + '</p>' +
+        (o.checkbox ? '<label class="check"><input type="checkbox" id="cfCheck"> <span>' + esc(o.checkbox) + '</span></label>' : "") +
         '<button type="button" class="' + (o.danger ? "danger" : "") + '" id="cfYes">' + esc(o.yes || "Yes") + '</button>' +
         '<button type="button" class="alt" id="cfNo">' + esc(o.no || "Cancel") + '</button></div></div>';
       var box = w.firstChild, last = document.activeElement;
       document.body.appendChild(box);
       function done(v) {
+        var chk = box.querySelector("#cfCheck");
+        var checked = !!(chk && chk.checked);
         document.removeEventListener("keydown", key);
         box.parentNode.removeChild(box);
         if (last && last.focus) last.focus();
-        resolve(v);
+        resolve({ ok: v, checked: checked });
       }
       function key(e) { if (e.key === "Escape") done(false); }
       document.addEventListener("keydown", key);

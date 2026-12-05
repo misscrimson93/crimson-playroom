@@ -206,3 +206,6 @@ button.danger:hover { background: #7a1020; }
 .rankhome .body > p{margin:6px 0 0}
 .rankhome .rank{margin:16px 0}
 .rankhome .btn.sm{margin-top:4px}
+
+.check{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:14px 0 0;cursor:pointer}
+.check input{margin-top:4px;flex:none;width:auto}

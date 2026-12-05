@@ -119,7 +119,7 @@
 
   <div class="panel danger-panel">
     <h2>Delete my account</h2>
-    <p>This removes your account for good: your coins, payment reports, game history, preferences and the link to your login. Unused coins and unclaimed prizes are lost, and I cannot restore them. It cannot be undone.</p>
+    <p>This removes your account for good: your coins, payment reports, game history, preferences and the link to your login. Unused coins and unclaimed prizes are lost, and I cannot restore them. Your name and total in the Tribute Ranking stay visible. It cannot be undone.</p>
     <form id="delForm">
       <div class="field"><label for="delConfirm">Type DELETE to confirm</label>
         <input type="text" id="delConfirm" autocomplete="off" placeholder="DELETE"></div>
@@ -285,10 +285,10 @@ $("delForm").addEventListener("submit", async e => {
   if ($("delConfirm").value.trim().toUpperCase() !== "DELETE") return say("delMsg", "Please type DELETE to confirm.", true);
   const sure = await Crimson.confirm({
     title: "Delete your account?",
-    text: "Your coins, payments, game history and ranking entry will be removed for good. This cannot be undone.",
+    text: "Your coins, payments, game history and preferences will be removed for good. Your name and total in the Tribute Ranking stay visible. This cannot be undone.",
     yes: "Yes, delete everything", no: "Cancel", danger: true
   });
-  if (!sure) return;
+  if (!sure.ok) return;
   try {
     await Crimson.rpc("delete_my_account", { p_confirm: $("delConfirm").value });
     await Crimson.logout();
