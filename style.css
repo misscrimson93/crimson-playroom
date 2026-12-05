@@ -183,3 +183,9 @@ footer p{margin:6px 0}
 .danger-panel { border-color: rgba(220, 60, 80, .45); }
 button.danger { background: #5a0d18; border-color: #d4203f; color: #ffd9de; }
 button.danger:hover { background: #7a1020; }
+
+/* payment chooser */
+.modal-back{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,0,4,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal{position:relative;width:100%;max-width:420px;max-height:92vh;overflow:auto;text-align:center}
+.modal h2{margin-top:4px}
+.modal .modal-x{position:absolute;top:8px;right:10px;width:40px;min-height:40px;margin:0;padding:0;font-size:1.6rem;line-height:1;background:transparent;border:0;color:var(--ivory)}

@@ -8,7 +8,7 @@
   var X_PROFILE = "https://x.com/miss_crimson93";
   var PAY = {
     youpay: "https://youpay.me/miss_crimson",
-    throne: ""            // add your Throne link here, e.g. "https://throne.com/yourname"
+    throne: "https://throne.com/miss_crimson93"            // add your Throne link here, e.g. "https://throne.com/yourname"
   };
   // ---------------------------------------------------------------------
 
@@ -109,7 +109,7 @@
         '<div class="coins"><span class="who">' + esc(state.display_name) + "</span>" +
         'Coins: <strong id="coinCount">' + fmt(state.balance) + "</strong></div>" +
         '<div class="login">' +
-        '<a class="btn sm" href="account.html">Add coins</a>' +
+        '<a class="btn sm" href="account.html" data-pay>Add coins</a>' +
         '<a class="btn sm alt" href="account.html">Account</a>' +
         (state.is_admin ? '<a class="btn sm alt" href="admin.html">Admin</a>' : "") +
         '<button class="sm alt" type="button" id="logoutBtn">Log out</button>' +
@@ -180,11 +180,55 @@
     el.setAttribute("aria-label", "Die showing " + n);
   }
 
+  // ---- Payment chooser (any element with data-pay opens it) ----
+  var payBox = null, payLast = null;
+  function closePay() {
+    if (!payBox) return;
+    payBox.parentNode.removeChild(payBox); payBox = null;
+    document.removeEventListener("keydown", payKey);
+    if (payLast && payLast.focus) payLast.focus();
+  }
+  function payKey(e) { if (e.key === "Escape") closePay(); }
+  function openPay(from) {
+    if (payBox) return;
+    payLast = from || null;
+    var onAccount = /account\.html$/.test(location.pathname);
+    var h = '<div class="modal-back" id="payBack"><div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="payTitle">' +
+      '<button type="button" class="modal-x" id="payX" aria-label="Close">&times;</button>' +
+      '<h2 id="payTitle">Send your tribute</h2>' +
+      '<p>Choose where you want to pay. The minimum is $10, and $1 = 10 coins.</p>' +
+      '<a class="btn" href="' + PAY.youpay + '" target="_blank" rel="noopener">Pay with YouPay</a>' +
+      (PAY.throne ? '<a class="btn" href="' + PAY.throne + '" target="_blank" rel="noopener">Pay with Throne</a>' : "") +
+      '<p class="hint" style="margin-top:16px">After you have paid, report your payment so I can find it and confirm your coins.</p>' +
+      (onAccount ? '<button type="button" class="alt" id="payReport">Report my payment</button>'
+                 : '<a class="btn alt" href="account.html">Report my payment</a>') +
+      '</div></div>';
+    var w = document.createElement("div");
+    w.innerHTML = h;
+    payBox = w.firstChild;
+    document.body.appendChild(payBox);
+    payBox.addEventListener("click", function (e) { if (e.target === payBox) closePay(); });
+    $("payX").addEventListener("click", closePay);
+    var rep = $("payReport");
+    if (rep) rep.addEventListener("click", function () {
+      closePay();
+      var f = $("depForm"); if (f && f.scrollIntoView) f.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    document.addEventListener("keydown", payKey);
+    $("payX").focus();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-pay]") : null;
+    if (!t) return;
+    e.preventDefault();
+    openPay(t);
+  });
+
   window.Crimson = {
     init: init, onChange: onChange, rpc: rpc, esc: esc, fmt: fmt, renderFace: renderFace, getCosts: getCosts,
     getState: function () { return state; },
     getClient: function () { return sb; },
     refreshState: refreshState, setBalance: setBalance, login: login, logout: logout,
-    X_PROFILE: X_PROFILE, PAY: PAY
+    X_PROFILE: X_PROFILE, PAY: PAY, openPay: openPay
   };
 })();
