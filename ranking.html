@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22040b">
+<title>Tribute Ranking - Miss Crimson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="narrow">
+<div class="bar" id="bar"></div>
+<header class="small">
+  <svg class="crown" viewBox="0 0 120 60" aria-hidden="true">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3be"/><stop offset=".55" stop-color="#d4203f"/><stop offset="1" stop-color="#8c0c24"/></linearGradient></defs>
+    <path d="M12 46 L22 18 L40 34 L60 6 L80 34 L98 18 L108 46 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M12 46 H108 V54 H12 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="16" r="3" fill="#e2bd72"/><circle cx="60" cy="4" r="3.4" fill="#e2bd72"/><circle cx="98" cy="16" r="3" fill="#e2bd72"/>
+  </svg>
+  <h1>Tribute Ranking</h1>
+  <p class="tag">Who kneels the most devotedly.</p>
+</header>
+<p><a class="back" href="./">&larr; Back to the game room</a></p>
+<div class="panel">
+  <p>The most devoted climb the ranks. The ranking adds up the payments I have confirmed. Everyone who pays is listed under a name they choose themselves.</p>
+  <ol class="rank" id="rankList"><li class="sub">Loading...</li></ol>
+  <p class="hint" id="mine"></p>
+  <div class="row"><a class="btn alt" href="account.html#ranking-name">Set my ranking name</a></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+
+const $ = id => document.getElementById(id);
+const SHOW_AMOUNTS = true;   // set to false to show only the places and names
+async function load() {
+  try {
+    const rows = await Crimson.rpc("tribute_ranking");
+    $("rankList").innerHTML = rows && rows.length ? rows.map(r =>
+      '<li class="r' + (r.rank <= 3 ? " top" + r.rank : "") + '"><span class="pos">' + r.rank + '</span><span class="nm">' + Crimson.esc(r.name) + '</span>' +
+      (SHOW_AMOUNTS ? '<span class="amt">$' + Number(r.total_usd).toFixed(2) + '</span>' : "") + "</li>").join("")
+      : '<li class="sub">Nobody is listed yet. Be the first.</li>';
+  } catch (err) { $("rankList").innerHTML = '<li class="sub">' + Crimson.esc(err.message) + "</li>"; }
+}
+async function mine(state) {
+  if (!state) { $("mine").textContent = "Log in to see your own place."; return; }
+  try {
+    const r = await Crimson.rpc("get_my_ranking");
+    $("mine").textContent = !r.name ? "Choose your ranking name on your account page. You need it before you can add coins." :
+      Number(r.total_usd) <= 0 ? "You will appear once your first payment is confirmed." :
+      "Your place: " + r.rank + (SHOW_AMOUNTS ? " ($" + Number(r.total_usd).toFixed(2) + ")" : "") + ".";
+  } catch (err) { $("mine").textContent = ""; }
+}
+(async function () {
+  const state = await Crimson.init();
+  await Promise.all([load(), mine(state)]);
+  Crimson.onChange(async st => { await Promise.all([load(), mine(st)]); });
+})();
+
+</script>
+</body>
+</html>

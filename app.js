@@ -32,6 +32,9 @@
     bad_code: "This code is wrong, already used or expired. Please create a new one.",
     same_account: "You are logged in with the account that created the code. Log in with the other method first.",
     bad_confirm: "Please type DELETE to confirm.",
+    ranking_name_required: "Please choose your ranking name on your account page first.",
+    bad_name: "Please choose a name with 2 to 24 characters and no web addresses.",
+    name_taken: "This name is already taken. Please choose another one.",
     admin_cannot_delete: "Admin accounts cannot be deleted here."
   };
 
@@ -189,39 +192,73 @@
     if (payLast && payLast.focus) payLast.focus();
   }
   function payKey(e) { if (e.key === "Escape") closePay(); }
-  function openPay(from) {
+  function showPay(from, view) {
     if (payBox) return;
     payLast = from || null;
     var onAccount = /account\.html$/.test(location.pathname);
+    var inner;
+    if (view === "login") {
+      inner = '<h2 id="payTitle">Log in first</h2>' +
+        '<p>Coins belong to your account. Log in with Discord or X, then come back here to add coins.</p>' +
+        '<button type="button" data-login="discord">Log in with Discord</button>' +
+        '<button type="button" class="alt" data-login="x">Log in with X</button>';
+    } else if (view === "name") {
+      inner = '<h2 id="payTitle">Choose your name first</h2>' +
+        '<p>Everyone who pays is listed in the Tribute Ranking under a name they choose themselves. Please pick yours on your account page, then you can add coins.</p>' +
+        (onAccount ? '<button type="button" id="payName">Choose my name</button>'
+                   : '<a class="btn" href="account.html#ranking-name">Choose my name</a>');
+    } else {
+      inner = '<h2 id="payTitle">Send your tribute</h2>' +
+        '<p>Choose where you want to pay. The minimum is $10, and $1 = 10 coins.</p>' +
+        '<a class="btn" href="' + PAY.youpay + '" target="_blank" rel="noopener">Pay with YouPay</a>' +
+        (PAY.throne ? '<a class="btn" href="' + PAY.throne + '" target="_blank" rel="noopener">Pay with Throne</a>' : "") +
+        (view === "free" ? "" :
+          '<p class="hint" style="margin-top:16px">After you have paid, report your payment so I can find it and confirm your coins.</p>' +
+          (onAccount ? '<button type="button" class="alt" id="payReport">Report my payment</button>'
+                     : '<a class="btn alt" href="account.html">Report my payment</a>'));
+    }
     var h = '<div class="modal-back" id="payBack"><div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="payTitle">' +
-      '<button type="button" class="modal-x" id="payX" aria-label="Close">&times;</button>' +
-      '<h2 id="payTitle">Send your tribute</h2>' +
-      '<p>Choose where you want to pay. The minimum is $10, and $1 = 10 coins.</p>' +
-      '<a class="btn" href="' + PAY.youpay + '" target="_blank" rel="noopener">Pay with YouPay</a>' +
-      (PAY.throne ? '<a class="btn" href="' + PAY.throne + '" target="_blank" rel="noopener">Pay with Throne</a>' : "") +
-      '<p class="hint" style="margin-top:16px">After you have paid, report your payment so I can find it and confirm your coins.</p>' +
-      (onAccount ? '<button type="button" class="alt" id="payReport">Report my payment</button>'
-                 : '<a class="btn alt" href="account.html">Report my payment</a>') +
-      '</div></div>';
+      '<button type="button" class="modal-x" id="payX" aria-label="Close">&times;</button>' + inner + '</div></div>';
     var w = document.createElement("div");
     w.innerHTML = h;
     payBox = w.firstChild;
     document.body.appendChild(payBox);
     payBox.addEventListener("click", function (e) { if (e.target === payBox) closePay(); });
     $("payX").addEventListener("click", closePay);
+    Array.prototype.forEach.call(payBox.querySelectorAll("[data-login]"), function (b) {
+      b.addEventListener("click", function () { login(b.getAttribute("data-login")); });
+    });
     var rep = $("payReport");
     if (rep) rep.addEventListener("click", function () {
       closePay();
       var f = $("depForm"); if (f && f.scrollIntoView) f.scrollIntoView({ behavior: "smooth", block: "center" });
     });
+    var pn = $("payName");
+    if (pn) pn.addEventListener("click", function () {
+      closePay();
+      var f = $("ranking-name"); if (f && f.scrollIntoView) f.scrollIntoView({ behavior: "smooth", block: "start" });
+      var i = $("rankName"); if (i) i.focus();
+    });
     document.addEventListener("keydown", payKey);
     $("payX").focus();
+  }
+  // mode "free": plain tribute to Miss Crimson, no account needed.
+  // Otherwise (buying coins): needs a login and a ranking name first.
+  async function openPay(from, mode) {
+    if (payBox) return;
+    if (mode === "free") return showPay(from, "free");
+    if (!state) return showPay(from, "login");
+    try {
+      var r = await rpc("get_my_ranking");
+      if (!r || !r.name) return showPay(from, "name");
+    } catch (e) {}
+    showPay(from, "pay");
   }
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("[data-pay]") : null;
     if (!t) return;
     e.preventDefault();
-    openPay(t);
+    openPay(t, t.getAttribute("data-pay"));
   });
 
   window.Crimson = {

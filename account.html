@@ -34,9 +34,24 @@
 </div>
 <div id="acct" class="hidden">
 
+  <div class="panel" id="ranking-name">
+    <h2>My ranking name</h2>
+    <p>Everyone who pays is listed in the <a href="ranking.html">Tribute Ranking</a> with the total of their confirmed payments. Choose the name you want to appear under. You need a name before you can add coins, and you can change it at any time.</p>
+    <p class="hint" id="rankInfo"></p>
+    <form id="rankForm">
+      <div class="field"><label for="rankName">Name in the ranking (2 to 24 characters)</label>
+        <input type="text" id="rankName" maxlength="24" autocomplete="off" placeholder="e.g. Faithful Pup"></div>
+      <div class="row"><button type="submit">Save name</button></div>
+      <p class="msg hidden" id="rankMsg"></p>
+    </form>
+  </div>
+
+
   <div class="panel">
     <h2>Add coins</h2>
     <p>$1 = 10 coins. The minimum is $10. Coins stay in the game and cannot be paid out.</p>
+    <p class="msg err hidden" id="needName">Please choose your ranking name above first. It is needed before you can add coins.</p>
+    <div id="payArea">
     <ol class="steps">
       <li><div><strong>Send your tribute</strong><span>Use YouPay or Throne.</span>
         <div class="row" style="margin-top:10px" id="payLinks"></div></div></li>
@@ -53,6 +68,7 @@
       <button type="submit">Report payment</button>
       <p class="msg hidden" id="depMsg"></p>
     </form>
+    </div>
   </div>
 
   <div class="panel">
@@ -177,7 +193,7 @@ async function show(state) {
   $("acct").classList.toggle("hidden", !logged);
   if (!logged) return;
   renderPayLinks(); renderProfile(state); renderLimit(state);
-  await Promise.all([loadReports(), loadHistory()]);
+  await Promise.all([loadReports(), loadHistory(), loadRank()]);
 }
 
 $("amount").addEventListener("input", () => {
@@ -221,6 +237,27 @@ $("limForm").addEventListener("submit", e => {
   saveLimit(v);
 });
 $("limRemove").addEventListener("click", () => saveLimit(null));
+
+async function loadRank() {
+  try {
+    const r = await Crimson.rpc("get_my_ranking");
+    $("rankName").value = r.name || "";
+    const tot = Number(r.total_usd || 0);
+    $("payArea").classList.toggle("hidden", !r.name);
+    $("needName").classList.toggle("hidden", !!r.name);
+    $("rankInfo").textContent = !r.name ? "You have not chosen a name yet." :
+      tot <= 0 ? "You are listed as " + r.name + " once your first payment is confirmed." :
+      "You are listed as " + r.name + ", place " + r.rank + " with $" + tot.toFixed(2) + " confirmed.";
+  } catch (err) { $("rankInfo").textContent = ""; }
+}
+async function saveRank(name) {
+  try {
+    await Crimson.rpc("set_ranking_name", { p_name: name });
+    say("rankMsg", "Saved.");
+    await loadRank();
+  } catch (err) { say("rankMsg", err.message, true); }
+}
+$("rankForm").addEventListener("submit", e => { e.preventDefault(); saveRank($("rankName").value.trim()); });
 
 $("codeBtn").addEventListener("click", async () => {
   try {
