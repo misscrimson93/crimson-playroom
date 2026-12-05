@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22040b">
+<title>Admin - Miss Crimson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="narrow">
+<div class="bar" id="bar"></div>
+<header class="small">
+  <svg class="crown" viewBox="0 0 120 60" aria-hidden="true">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3be"/><stop offset=".55" stop-color="#d4203f"/><stop offset="1" stop-color="#8c0c24"/></linearGradient></defs>
+    <path d="M12 46 L22 18 L40 34 L60 6 L80 34 L98 18 L108 46 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M12 46 H108 V54 H12 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="16" r="3" fill="#e2bd72"/><circle cx="60" cy="4" r="3.4" fill="#e2bd72"/><circle cx="98" cy="16" r="3" fill="#e2bd72"/>
+  </svg>
+  <h1>Admin</h1>
+  <p class="tag">Payments, prizes and players.</p>
+</header>
+<p><a class="back" href="./">&larr; Back to the game room</a></p>
+<div class="panel hidden" id="gate">
+  <h2>Log in to play</h2>
+  <p>Log in with Discord or X to see your coins. I never see or store a password.</p>
+  <div class="row">
+    <button type="button" data-gate="discord">Log in with Discord</button>
+    <button type="button" class="alt" data-gate="x">Log in with X</button>
+  </div>
+</div>
+<div class="panel hidden" id="denied"><h2>Admins only</h2><p>This page is only for Miss Crimson.</p></div>
+<div id="adm" class="hidden">
+  <div class="panel"><h2>Payments waiting</h2><ul class="list" id="deps"></ul><p class="msg hidden" id="depsMsg"></p></div>
+  <div class="panel"><h2>Prizes to deliver</h2><ul class="list" id="prizes"></ul><p class="msg hidden" id="prizesMsg"></p></div>
+  <div class="panel">
+    <h2>Find a player</h2>
+    <form id="findForm"><div class="row"><input type="text" id="q" placeholder="Name" aria-label="Name"><button type="submit">Search</button></div></form>
+    <ul class="list" id="users"></ul><p class="msg hidden" id="usersMsg"></p>
+  </div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-gate]").forEach(b => b.addEventListener("click", () => Crimson.login(b.dataset.gate)));
+const fmt = Crimson.fmt;
+
+function h(tag, attrs, kids) {
+  const e = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(k => { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
+  (kids || []).forEach(c => e.appendChild(typeof c === "string" ? document.createTextNode(c) : c));
+  return e;
+}
+function when(t) { return new Date(t).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }); }
+function say(id, text, bad) { const m = $(id); m.textContent = text; m.className = "msg " + (bad ? "err" : "ok"); }
+function xLink(name, provider) {
+  if (/^(x|twitter)/.test(provider || "") && /^[A-Za-z0-9_]{1,15}$/.test(name)) {
+    return h("a", { href: "https://x.com/" + name, target: "_blank", rel: "noopener", text: "@" + name });
+  }
+  return document.createTextNode(name);
+}
+
+async function loadDeposits() {
+  const ul = $("deps"); ul.innerHTML = "";
+  let rows;
+  try { rows = await Crimson.rpc("admin_pending_deposits"); } catch (e) { return say("depsMsg", e.message, true); }
+  if (!rows.length) { ul.appendChild(h("li", { class: "sub", text: "Nothing waiting." })); return; }
+  rows.forEach(d => {
+    const amt = h("input", { type: "number", step: "0.01", min: "0.01", value: Number(d.amount_usd).toFixed(2), "aria-label": "Amount received" });
+    const ok = h("button", { type: "button", class: "sm", text: "Confirm" });
+    const no = h("button", { type: "button", class: "sm alt", text: "Reject" });
+    ok.addEventListener("click", async () => {
+      const v = parseFloat(amt.value);
+      try {
+        const coins = await Crimson.rpc("confirm_deposit", { p_id: d.id, p_amount_usd: v === Number(d.amount_usd) ? null : v });
+        say("depsMsg", "Confirmed. " + fmt(coins) + " coins credited to " + d.display_name + ".");
+        loadDeposits();
+      } catch (e) { say("depsMsg", e.message, true); }
+    });
+    no.addEventListener("click", async () => {
+      try { await Crimson.rpc("reject_deposit", { p_id: d.id }); say("depsMsg", "Rejected."); loadDeposits(); }
+      catch (e) { say("depsMsg", e.message, true); }
+    });
+    ul.appendChild(h("li", {}, [
+      h("div", { class: "top" }, [h("strong", {}, [xLink(d.display_name, d.provider)]), h("span", { class: "pill", text: (d.platform === "youpay" ? "YouPay" : "Throne") + " $" + Number(d.amount_usd).toFixed(2) })]),
+      h("div", { class: "sub", text: "Reference: " + (d.reference || "none") + "  |  " + when(d.created_at) }),
+      h("div", { class: "row", style: "margin-top:10px;align-items:center" }, [amt, ok, no])
+    ]));
+  });
+}
+
+async function loadPrizes() {
+  const ul = $("prizes"); ul.innerHTML = "";
+  let rows;
+  try { rows = await Crimson.rpc("admin_pending_rewards"); } catch (e) { return say("prizesMsg", e.message, true); }
+  if (!rows.length) { ul.appendChild(h("li", { class: "sub", text: "Nothing to deliver." })); return; }
+  rows.forEach(p => {
+    const done = h("button", { type: "button", class: "sm", text: "Mark delivered" });
+    done.addEventListener("click", async () => {
+      try { await Crimson.rpc("mark_delivered", { p_play_id: p.play_id }); say("prizesMsg", "Marked as delivered."); loadPrizes(); }
+      catch (e) { say("prizesMsg", e.message, true); }
+    });
+    ul.appendChild(h("li", {}, [
+      h("div", { class: "top" }, [h("strong", {}, [xLink(p.display_name, p.provider)]), h("span", { class: "pill", text: p.intensity })]),
+      h("div", { text: p.reward_title + " (" + p.game + ")" }),
+      h("div", { class: "sub", text: p.reward_description }),
+      h("div", { class: "sub", text: "Limits: " + (p.nogos ? p.nogos : "none given") + "  |  " + when(p.created_at) }),
+      h("div", { style: "margin-top:10px" }, [done])
+    ]));
+  });
+}
+
+async function findUsers(q) {
+  const ul = $("users"); ul.innerHTML = "";
+  let rows;
+  try { rows = await Crimson.rpc("admin_find_user", { p_query: q }); } catch (e) { return say("usersMsg", e.message, true); }
+  $("usersMsg").className = "msg hidden";
+  if (!rows.length) { ul.appendChild(h("li", { class: "sub", text: "Nobody found." })); return; }
+  rows.forEach(u => {
+    const coins = h("input", { type: "number", step: "1", placeholder: "+/- coins", "aria-label": "Coins to add or remove" });
+    const note = h("input", { type: "text", maxlength: "200", placeholder: "Note (shown in their history)", "aria-label": "Note" });
+    const go = h("button", { type: "button", class: "sm", text: "Apply" });
+    const bal = h("span", { class: "pill", text: fmt(u.balance) + " coins" });
+    go.addEventListener("click", async () => {
+      const v = parseInt(coins.value, 10);
+      if (!v) return say("usersMsg", "Enter a number of coins, positive or negative.", true);
+      try {
+        const nb = await Crimson.rpc("admin_adjust", { p_user: u.id, p_coins: v, p_note: note.value });
+        bal.textContent = fmt(nb) + " coins"; coins.value = ""; note.value = "";
+        say("usersMsg", "Done. New balance: " + fmt(nb) + " coins.");
+      } catch (e) { say("usersMsg", e.message, true); }
+    });
+    ul.appendChild(h("li", {}, [
+      h("div", { class: "top" }, [h("strong", {}, [xLink(u.display_name, u.provider)]), bal]),
+      h("div", { class: "row", style: "margin-top:10px;align-items:center" }, [coins, note, go])
+    ]));
+  });
+}
+
+$("findForm").addEventListener("submit", e => { e.preventDefault(); findUsers($("q").value.trim()); });
+
+async function show(state) {
+  $("gate").classList.toggle("hidden", !!state);
+  $("denied").classList.toggle("hidden", !state || state.is_admin);
+  $("adm").classList.toggle("hidden", !state || !state.is_admin);
+  if (state && state.is_admin) { loadDeposits(); loadPrizes(); }
+}
+(async function () {
+  const state = await Crimson.init();
+  await show(state);
+  Crimson.onChange(show);
+})();
+
+</script>
+</body>
+</html>

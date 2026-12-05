@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22040b">
+<title>My account - Miss Crimson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="narrow">
+<div class="bar" id="bar"></div>
+<header class="small">
+  <svg class="crown" viewBox="0 0 120 60" aria-hidden="true">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3be"/><stop offset=".55" stop-color="#d4203f"/><stop offset="1" stop-color="#8c0c24"/></linearGradient></defs>
+    <path d="M12 46 L22 18 L40 34 L60 6 L80 34 L98 18 L108 46 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M12 46 H108 V54 H12 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="16" r="3" fill="#e2bd72"/><circle cx="60" cy="4" r="3.4" fill="#e2bd72"/><circle cx="98" cy="16" r="3" fill="#e2bd72"/>
+  </svg>
+  <h1>My Account</h1>
+  <p class="tag">Your coins, your limits, your pace.</p>
+</header>
+<p><a class="back" href="./">&larr; Back to the game room</a></p>
+<div class="panel hidden" id="gate">
+  <h2>Log in to play</h2>
+  <p>Log in with Discord or X to see your coins. I never see or store a password.</p>
+  <div class="row">
+    <button type="button" data-gate="discord">Log in with Discord</button>
+    <button type="button" class="alt" data-gate="x">Log in with X</button>
+  </div>
+</div>
+<div id="acct" class="hidden">
+
+  <div class="panel">
+    <h2>Add coins</h2>
+    <p>$1 = 10 coins. The minimum is $10. Coins stay in the game and cannot be paid out.</p>
+    <ol class="steps">
+      <li><div><strong>Send your tribute</strong><span>Use YouPay or Throne.</span>
+        <div class="row" style="margin-top:10px" id="payLinks"></div></div></li>
+      <li><div><strong>Report it here</strong><span>Tell me the amount and platform below. I check every payment by hand, then your coins appear.</span></div></li>
+    </ol>
+    <form id="depForm" style="margin-top:20px">
+      <div class="field"><label for="platform">Platform</label>
+        <select id="platform"><option value="youpay">YouPay</option><option value="throne">Throne</option></select></div>
+      <div class="field"><label for="amount">Amount you sent (USD)</label>
+        <input type="number" id="amount" min="10" step="0.01" inputmode="decimal" placeholder="e.g. 25">
+        <p class="hint" id="coinPreview"></p></div>
+      <div class="field"><label for="reference">Name or transaction ID on the platform</label>
+        <input type="text" id="reference" maxlength="200" placeholder="So I can find your payment"></div>
+      <button type="submit">Report payment</button>
+      <p class="msg hidden" id="depMsg"></p>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>My payments</h2>
+    <ul class="list" id="repList"></ul>
+  </div>
+
+  <div class="panel">
+    <h2>My preferences</h2>
+    <p>This decides which prizes can come up. I see it when I deliver a prize, nobody else does.</p>
+    <form id="profForm">
+      <label class="radio"><input type="radio" name="inten" value="soft"><div><strong>Soft</strong><span>Praise, questions, pictures and shoutouts.</span></div></label>
+      <label class="radio"><input type="radio" name="inten" value="normal"><div><strong>Normal</strong><span>Adds teasing and tasks.</span></div></label>
+      <label class="radio"><input type="radio" name="inten" value="spicy"><div><strong>Spicy</strong><span>Adds mean messages.</span></div></label>
+      <div class="field"><label for="nogos">My limits and no-gos</label>
+        <textarea id="nogos" maxlength="1000" placeholder="Tell me what is off limits for you."></textarea></div>
+      <button type="submit">Save preferences</button>
+      <p class="msg hidden" id="profMsg"></p>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>My daily limit</h2>
+    <p id="limText"></p>
+    <p class="hint">A lower limit applies immediately. Raising or removing it takes 24 hours, so a moment of impulse cannot override it.</p>
+    <form id="limForm">
+      <div class="field"><label for="limit">Most coins I want to spend per 24 hours</label>
+        <input type="number" id="limit" min="0" step="1" inputmode="numeric" placeholder="e.g. 300"></div>
+      <div class="row"><button type="submit">Save limit</button><button type="button" class="alt" id="limRemove">Remove limit</button></div>
+      <p class="msg hidden" id="limMsg"></p>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>My coin history</h2>
+    <ul class="list" id="hist"></ul>
+  </div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-gate]").forEach(b => b.addEventListener("click", () => Crimson.login(b.dataset.gate)));
+const esc = Crimson.esc, fmt = Crimson.fmt;
+const GAMES = { dice: "Crimson Dice", wheel: "Wheel of Crimson", cards: "Pick a Card" };
+
+function say(id, text, bad) { const m = $(id); m.textContent = text; m.className = "msg " + (bad ? "err" : "ok"); }
+function when(t) { return new Date(t).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }); }
+
+function renderPayLinks() {
+  let h = '<a class="btn alt" href="' + Crimson.PAY.youpay + '" target="_blank" rel="noopener">Pay with YouPay</a>';
+  if (Crimson.PAY.throne) h += '<a class="btn alt" href="' + Crimson.PAY.throne + '" target="_blank" rel="noopener">Pay with Throne</a>';
+  $("payLinks").innerHTML = h;
+}
+
+function renderLimit(st) {
+  let t = st.daily_limit == null ? "Current limit: none." : "Current limit: " + fmt(st.daily_limit) + " coins per 24 hours.";
+  t += " Spent in the last 24 hours: " + fmt(st.spent_24h) + " coins.";
+  if (st.pending_limit_set) {
+    t += " A change is waiting: " + (st.pending_limit == null ? "the limit will be removed" : "the limit will become " + fmt(st.pending_limit) + " coins") + " on " + when(st.pending_limit_at) + ".";
+  }
+  $("limText").textContent = t;
+}
+
+function renderProfile(st) {
+  document.querySelectorAll("input[name=inten]").forEach(r => { r.checked = (r.value === st.intensity); });
+  $("nogos").value = st.nogos || "";
+}
+
+async function loadReports() {
+  const r = await Crimson.getClient().from("deposit_reports").select("amount_usd,platform,status,coins,created_at").order("id", { ascending: false }).limit(20);
+  const rows = r.data || [];
+  $("repList").innerHTML = rows.length ? rows.map(d => {
+    const cls = d.status === "confirmed" ? "good" : d.status === "rejected" ? "bad" : "";
+    const label = d.status === "confirmed" ? "Confirmed, +" + fmt(d.coins) + " coins" : d.status === "rejected" ? "Not confirmed" : "Waiting for my confirmation";
+    return '<li><div class="top"><span>$' + Number(d.amount_usd).toFixed(2) + " via " + (d.platform === "youpay" ? "YouPay" : "Throne") +
+           '</span><span class="pill ' + cls + '">' + label + '</span></div><div class="sub">' + when(d.created_at) + "</div></li>";
+  }).join("") : '<li class="sub">No payments reported yet.</li>';
+}
+
+async function loadHistory() {
+  const r = await Crimson.getClient().from("ledger").select("amount,kind,ref,created_at").order("id", { ascending: false }).limit(30);
+  const rows = r.data || [];
+  $("hist").innerHTML = rows.length ? rows.map(x => {
+    let label = x.kind === "deposit" ? "Payment confirmed" : x.kind === "spend" ? (GAMES[x.ref] || "Game") : "Adjustment" + (x.ref ? ": " + esc(x.ref) : "");
+    const cls = x.amount > 0 ? "plus" : "minus";
+    return '<li><div class="top"><span>' + label + '</span><span class="' + cls + '">' + (x.amount > 0 ? "+" : "") + fmt(x.amount) + ' coins</span></div><div class="sub">' + when(x.created_at) + "</div></li>";
+  }).join("") : '<li class="sub">Nothing here yet.</li>';
+}
+
+async function show(state) {
+  const logged = !!state;
+  $("gate").classList.toggle("hidden", logged);
+  $("acct").classList.toggle("hidden", !logged);
+  if (!logged) return;
+  renderPayLinks(); renderProfile(state); renderLimit(state);
+  await Promise.all([loadReports(), loadHistory()]);
+}
+
+$("amount").addEventListener("input", () => {
+  const v = parseFloat($("amount").value);
+  $("coinPreview").textContent = v >= 10 ? "That is " + fmt(Math.floor(v * 10)) + " coins once I confirm it." : "";
+});
+
+$("depForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const amt = parseFloat($("amount").value);
+  if (!(amt >= 10)) return say("depMsg", "The minimum payment is $10.", true);
+  try {
+    await Crimson.rpc("report_deposit", { p_platform: $("platform").value, p_amount_usd: amt, p_reference: $("reference").value.trim() });
+    say("depMsg", "Thank you, darling. I will check it and your coins will appear once I confirm it.");
+    $("amount").value = ""; $("reference").value = ""; $("coinPreview").textContent = "";
+    await loadReports();
+  } catch (err) { say("depMsg", err.message, true); }
+});
+
+$("profForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const sel = document.querySelector("input[name=inten]:checked");
+  if (!sel) return say("profMsg", "Please choose one of the three options.", true);
+  try {
+    await Crimson.rpc("set_profile", { p_intensity: sel.value, p_nogos: $("nogos").value });
+    say("profMsg", "Saved.");
+  } catch (err) { say("profMsg", err.message, true); }
+});
+
+async function saveLimit(value) {
+  try {
+    const st = await Crimson.rpc("set_daily_limit", { p_limit: value });
+    renderLimit(st);
+    say("limMsg", "Saved.");
+  } catch (err) { say("limMsg", err.message, true); }
+}
+$("limForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = parseInt($("limit").value, 10);
+  if (!(v >= 0)) return say("limMsg", "Please enter a number.", true);
+  saveLimit(v);
+});
+$("limRemove").addEventListener("click", () => saveLimit(null));
+
+(async function () {
+  const state = await Crimson.init();
+  await show(state);
+  Crimson.onChange(show);
+})();
+
+</script>
+</body>
+</html>

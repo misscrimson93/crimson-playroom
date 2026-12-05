@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22040b">
+<title>Wheel of Crimson - Miss Crimson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="narrow">
+<div class="bar" id="bar"></div>
+<header class="small">
+  <svg class="crown" viewBox="0 0 120 60" aria-hidden="true">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3be"/><stop offset=".55" stop-color="#d4203f"/><stop offset="1" stop-color="#8c0c24"/></linearGradient></defs>
+    <path d="M12 46 L22 18 L40 34 L60 6 L80 34 L98 18 L108 46 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M12 46 H108 V54 H12 Z" fill="url(#cg)" stroke="#c9a46a" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="22" cy="16" r="3" fill="#e2bd72"/><circle cx="60" cy="4" r="3.4" fill="#e2bd72"/><circle cx="98" cy="16" r="3" fill="#e2bd72"/>
+  </svg>
+  <h1>Wheel of Crimson</h1>
+  <p class="tag">One spin, many sides of me.</p>
+</header>
+<p><a class="back" href="./">&larr; Back to the game room</a></p>
+<div class="panel hidden" id="gate">
+  <h2>Log in to play</h2>
+  <p>Log in with Discord or X to see your coins. I never see or store a password.</p>
+  <div class="row">
+    <button type="button" data-gate="discord">Log in with Discord</button>
+    <button type="button" class="alt" data-gate="x">Log in with X</button>
+  </div>
+</div>
+<div class="panel hidden" id="game">
+  <div class="wheel-wrap">
+    <svg class="pointer" viewBox="0 0 26 34" aria-hidden="true"><path d="M13 34 L2 6 Q13 -2 24 6 Z" fill="#ffe9a8" stroke="#8a6a2f" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <div id="wheelrot"></div>
+  </div>
+  <button type="button" id="spin">Spin the wheel</button>
+  <p class="hint msg" id="spinHint"></p>
+  <p class="msg err hidden" id="err"></p>
+  <div id="result" class="prize hidden"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll("[data-gate]").forEach(b => b.addEventListener("click", () => Crimson.login(b.dataset.gate)));
+function showError(msg) { const e = $("err"); e.textContent = msg; e.classList.remove("hidden"); }
+function clearError() { $("err").classList.add("hidden"); }
+function sparkle() {
+  const w = $("diewrap"); if (!w) return;
+  w.classList.remove("burst"); void w.offsetWidth; w.classList.add("burst");
+  setTimeout(() => w.classList.remove("burst"), 1100);
+}
+
+function prizeHtml(title, description) {
+  return '<h3>' + Crimson.esc(title) + '</h3><p>' + Crimson.esc(description) + '</p>' +
+    '<p>I deliver prizes myself. Message me on X and tell me your name here: <strong>' +
+    Crimson.esc((Crimson.getState() || {}).display_name || '') + '</strong>.</p>' +
+    '<a class="btn" href="' + Crimson.X_PROFILE + '" target="_blank" rel="noopener">Message Miss Crimson on X</a>';
+}
+
+const RANK = { soft: 1, normal: 2, spicy: 3 };
+let segs = [], rot = 0, busy = false, cost = 100;
+
+function pt(r, deg) { const a = deg * Math.PI / 180; return (r * Math.sin(a)).toFixed(2) + " " + (-r * Math.cos(a)).toFixed(2); }
+
+function drawWheel() {
+  const n = segs.length, R = 146, step = 360 / n;
+  let g = "";
+  for (let i = 0; i < n; i++) {
+    const color = (i % 2 === 0) ? "#b3122e" : "#3a0716";
+    const fill = (n % 2 === 1 && i === n - 1) ? "#6e0a1d" : color;
+    g += '<path d="M0 0 L' + pt(R, i * step) + " A" + R + " " + R + " 0 " + (step > 180 ? 1 : 0) + " 1 " + pt(R, (i + 1) * step) +
+         ' Z" fill="' + fill + '" stroke="#c9a46a" stroke-width="1.2"/>';
+    const t = segs[i].title;
+    g += '<text transform="rotate(' + ((i + 0.5) * step - 90) + ') translate(' + (R - 12) + ',0)" text-anchor="end" dominant-baseline="middle" fill="#f4eadc" font-family="Jost,sans-serif" font-size="' + (t.length > 14 ? 10 : 12) + '">' + Crimson.esc(t) + "</text>";
+  }
+  $("wheelrot").innerHTML =
+    '<svg viewBox="-160 -160 320 320" role="img" aria-label="Wheel of Crimson"><circle r="156" fill="#22040b" stroke="#c9a46a" stroke-width="4"/>' + g +
+    '<circle r="19" fill="#c9a46a"/><circle r="11" fill="#6e0a1d"/></svg>';
+}
+
+async function setup(state) {
+  const logged = !!state;
+  $("gate").classList.toggle("hidden", logged);
+  $("game").classList.toggle("hidden", !logged);
+  if (!logged) return;
+  try {
+    const cat = await Crimson.rpc("reward_catalog", { p_game: "wheel" });
+    const mine = RANK[state.intensity] || 1;
+    segs = cat.filter(r => (RANK[r.min_intensity] || 1) <= mine);
+  } catch (e) { segs = []; }
+  if (segs.length < 2) { $("spin").disabled = true; return showError("The wheel is not ready yet. Please try again later."); }
+  drawWheel();
+  $("spin").textContent = "Spin the wheel (" + Crimson.fmt(cost) + " coins)";
+  $("spinHint").textContent = "Your intensity setting decides which fields can come up. You can change it on your account page.";
+}
+
+$("spin").addEventListener("click", async () => {
+  if (busy) return;
+  clearError();
+  const st = Crimson.getState();
+  if (st && st.balance < cost) return showError("You need " + Crimson.fmt(cost) + " coins to spin. Add coins on your account page.");
+  busy = true; $("spin").disabled = true; $("result").classList.add("hidden");
+  let res;
+  try { res = await Crimson.rpc("play_wheel"); }
+  catch (e) { busy = false; $("spin").disabled = false; return showError(e.message); }
+
+  let idx = segs.findIndex(s => s.title === res.title);
+  if (idx < 0) idx = Math.floor(Math.random() * segs.length);
+  const step = 360 / segs.length, center = (idx + 0.5) * step, jitter = (Math.random() - 0.5) * step * 0.6;
+  const want = (((-(center + jitter)) % 360) + 360) % 360;
+  const cur = ((rot % 360) + 360) % 360;
+  rot = rot + 360 * 5 + (((want - cur) + 360) % 360);
+  $("wheelrot").style.transform = "rotate(" + rot + "deg)";
+  await sleep(reduced ? 300 : 4900);
+
+  Crimson.setBalance(res.balance);
+  const box = $("result");
+  box.innerHTML = res.is_prize
+    ? prizeHtml(res.title, res.description)
+    : "<h3>" + Crimson.esc(res.title) + "</h3><p>" + Crimson.esc(res.description) + "</p>";
+  box.classList.remove("hidden");
+  busy = false; $("spin").disabled = false; $("spin").textContent = "Spin again (" + Crimson.fmt(cost) + " coins)";
+});
+
+(async function () {
+  const state = await Crimson.init();
+  try { const c = await Crimson.getCosts(); cost = c.wheel; } catch (e) {}
+  await setup(state);
+  Crimson.onChange(setup);
+})();
+
+</script>
+</body>
+</html>

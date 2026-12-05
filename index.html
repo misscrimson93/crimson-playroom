@@ -8,107 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;1,6..96,600&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --oxblood:#22040b; --velvet:#3a0716; --crimson:#b3122e; --crimson-hi:#d4203f;
-  --ivory:#f4eadc; --gilt:#c9a46a; --mute:#cbb2b3; --line:rgba(201,164,106,.28);
-  --serif:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;
-  --sans:Jost,"Segoe UI",system-ui,sans-serif;
-  --script:"Great Vibes","Snell Roundhand","Brush Script MT",cursive;
-  color-scheme:dark;
-}
-*{box-sizing:border-box}
-html{background:var(--oxblood)}
-body{margin:0;min-height:100vh;color:var(--ivory);font-family:var(--sans);font-size:1.0625rem;line-height:1.6}
-body::before{content:"";position:fixed;inset:0;z-index:-2;
-  background:linear-gradient(rgba(163,15,43,.62),rgba(163,15,43,.62)),url("background.jpg") 50% 30% / cover no-repeat;
-  background-blend-mode:multiply,normal;filter:saturate(.85) contrast(1.05)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(130% 80% at 50% 15%,rgba(179,18,46,.22),transparent 60%),
-             linear-gradient(180deg,rgba(34,4,11,.5) 0%,rgba(34,4,11,.68) 40%,rgba(34,4,11,.95) 100%)}
-a{color:var(--gilt)}
-main{max-width:1020px;margin:0 auto;padding:22px 20px 56px}
-
-/* account bar */
-.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(34,4,11,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.coins{font-family:var(--serif);font-size:1.15rem}
-.coins small{font-family:var(--sans);color:var(--mute);font-size:.9rem;margin-left:8px}
-.login{display:flex;flex-wrap:wrap;gap:8px}
-
-/* hero */
-header{text-align:center;padding:30px 0 6px}
-.crown{display:block;width:70px;height:auto;margin:0 auto}
-h1{font-family:var(--script);font-weight:400;font-size:clamp(3.4rem,15vw,6rem);line-height:1.3;padding:.18em .14em .26em;margin:-.1em 0 -.05em;
-  background:linear-gradient(180deg,#ffd9de 0%,#ff6a80 32%,#d4203f 62%,#a30f2b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(212,32,63,.35))}
-.tag{margin:0;font-size:1.05rem;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:.9}
-.flourish{display:block;width:200px;height:auto;margin:14px auto 0}
-
-/* intro */
-.intro{max-width:640px;margin:26px auto 0;text-align:center}
-.intro p{margin:0 0 14px;text-shadow:0 1px 10px rgba(0,0,0,.6)}
-.intro .hello{font-family:var(--serif);font-style:italic;font-size:1.5rem;line-height:1.3}
-
-/* sections */
-section{margin-top:48px}
-h2{font-family:var(--serif);font-weight:600;font-size:1.6rem;margin:0 0 18px;text-align:center}
-.panel{border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(180deg,rgba(74,10,28,.78),rgba(40,5,15,.88));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 30px 60px rgba(0,0,0,.4)}
-
-/* games */
-.games{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.game{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(74,10,28,.82),rgba(40,5,15,.92));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 24px 48px rgba(0,0,0,.4)}
-.art{display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(80% 80% at 50% 40%,rgba(179,18,46,.35),rgba(34,4,11,.2))}
-.art svg{width:58%;height:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
-.body{display:flex;flex-direction:column;gap:10px;padding:18px;flex:1}
-.game h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:0}
-.game p{margin:0;color:var(--mute);flex:1}
-.price{align-self:flex-start;padding:3px 12px;border:1px solid var(--gilt);border-radius:999px;font-size:.9rem;color:var(--gilt)}
-.btn{display:block;min-height:48px;padding:12px 18px;font:inherit;font-weight:500;text-align:center;text-decoration:none;color:var(--ivory);background:var(--crimson);border:1px solid rgba(201,164,106,.55);border-radius:12px;cursor:pointer}
-a.btn:hover{background:var(--crimson-hi)}
-.btn.alt{background:transparent}
-a.btn.alt:hover{background:rgba(255,255,255,.07)}
-.btn.off{opacity:.5;cursor:default;background:transparent;border-style:dashed}
-.btn.sm{min-height:38px;padding:7px 14px;font-size:.95rem}
-.wide{margin-top:18px}
-.wide .body{flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}
-.wide h3{flex:none}
-.wide p{flex:1;min-width:220px}
-
-/* steps */
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:s}
-.steps li{display:flex;gap:16px;align-items:flex-start;counter-increment:s}
-.steps li::before{content:counter(s);flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--gilt);border-radius:50%;font-family:var(--serif);color:var(--gilt)}
-.steps strong{display:block;font-weight:500}
-.steps span{color:var(--mute)}
-.rate{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;font-family:var(--serif);font-size:1.15rem}
-
-/* notes */
-.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.note h3{font-family:var(--serif);font-size:1.15rem;margin:0 0 8px}
-.note p{margin:0;color:var(--mute)}
-
-.approach{text-align:center;max-width:640px;margin:0 auto}
-.approach p{margin:0 0 18px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.cta .btn{min-width:200px}
-
-footer{margin-top:56px;text-align:center;color:var(--mute);font-size:.9rem}
-footer p{margin:6px 0}
-
-:focus-visible{outline:2px solid var(--gilt);outline-offset:3px}
-@media (max-width:860px){.games,.notes{grid-template-columns:1fr}.art{aspect-ratio:16/9}.art svg{width:34%}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
 
-<div class="bar">
-  <div class="coins" id="coins">Your coins: <strong>-</strong><small>log in to see your balance</small></div>
-  <div class="login">
-    <span class="btn off sm" aria-disabled="true" title="Opens soon">Log in with Discord</span>
-    <span class="btn off sm" aria-disabled="true" title="Opens soon">Log in with X</span>
-  </div>
-</div>
+<div class="bar" id="bar"></div>
 
 <header>
   <svg class="crown" viewBox="0 0 120 60" aria-hidden="true">
@@ -164,7 +69,7 @@ footer p{margin:6px 0}
         <h3>Wheel of Crimson</h3>
         <span class="price">from 100 coins</span>
         <p>One spin, many sides of me. Praise, teasing, a task, a shoutout or nothing at all. I decide how generous I am.</p>
-        <span class="btn off" aria-disabled="true">Coming soon</span>
+        <a class="btn" href="wheel.html">Play now</a>
       </div>
     </article>
     <article class="game">
@@ -178,7 +83,7 @@ footer p{margin:6px 0}
         <h3>Pick a Card</h3>
         <span class="price">from 50 coins</span>
         <p>Three cards, one choice. Which side of Miss Crimson will you get to experience?</p>
-        <span class="btn off" aria-disabled="true">Coming soon</span>
+        <a class="btn" href="cards.html">Play now</a>
       </div>
     </article>
   </div>
@@ -197,10 +102,11 @@ footer p{margin:6px 0}
     <ol class="steps">
       <li><div><strong>Log in with Discord or X</strong><span>I never see or store a password. Your account only links you to your coins.</span></div></li>
       <li><div><strong>Send a tribute</strong><span>Use YouPay or Throne. The minimum is $10.</span></div></li>
-      <li><div><strong>Report your payment</strong><span>Enter the amount and platform on this site, so I know to look for it.</span></div></li>
+      <li><div><strong>Report your payment</strong><span>Enter the amount and platform on your <a href="account.html">account page</a>, so I know to look for it.</span></div></li>
       <li><div><strong>I confirm, then the coins arrive</strong><span>I check every payment by hand. Your coins appear once I have confirmed it.</span></div></li>
     </ol>
     <div class="rate"><span>$1 = 10 coins</span><span>$10 = 100 coins</span><span>Coins stay in the game. No cash out.</span></div>
+    <a class="btn" href="account.html" style="max-width:320px;margin:20px auto 0">Add coins</a>
   </div>
 </section>
 
@@ -230,5 +136,8 @@ footer p{margin:6px 0}
 </footer>
 
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+<script>Crimson.init();</script>
 </body>
 </html>
